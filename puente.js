@@ -12,15 +12,30 @@ var Puente = (function () {
     if (alCambiar) alCambiar(voces);
   }
   if (sint) { leerVoces(); if (sint.addEventListener) sint.addEventListener("voiceschanged", leerVoces); else sint.onvoiceschanged = leerVoces; }
-  // El iPhone sólo deja hablar solo a la página después de un primer toque.
-  document.addEventListener("click", function abre() { document.removeEventListener("click", abre, true); if (!sint) return; leerVoces(); if (sint.speaking || sint.pending) return; var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "fr-FR"; sint.speak(u); }, true);
+  // ---------- Hablar ----------
+  // Todo lo del curso está grabado (ver voces/grabar.py), así suena igual en cualquier aparato. La voz del aparato queda para lo que no esté, o si se elige en Ajustes.
+  var caja = null, pide = null, au = new Audio(), url = null, MUDO = "data:audio/wav;base64,UklGRiwAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQgAAACAgICAgICAgA=="; au.preload = "auto";
+  function clave(t) { return t.toLowerCase().replace(/\u00a0/g, " ").trim().replace(/[.!,;:…]+$/, "").trim(); }
+  function traerVoces() { return caja ? Promise.resolve(caja) : pide = pide || fetch(VOCES.archivo).then(function (r) { if (!r.ok) throw new Error("sin voces"); return r.arrayBuffer(); }).then(function (b) { return caja = b; }).catch(function (x) { pide = null; throw x; }); }
+  traerVoces().catch(function () {});
+  // El iPhone sólo deja sonar sola a la página después de un primer toque, y hay que usar siempre el mismo reproductor.
+  document.addEventListener("click", function abre() { document.removeEventListener("click", abre, true); au.src = MUDO; var p = au.play(); if (p) p.catch(function () {}); leerVoces(); }, true);
+  function calla() { if (!au.paused) au.pause(); if (sint && (sint.speaking || sint.pending)) sint.cancel(); }
   function hablar(a) {
-    if (!sint || !a.texto) return; var n = ++ultimo, u = new SpeechSynthesisUtterance(a.texto), v = sint.getVoices().filter(function (x) { return x.voiceURI === a.voz; })[0];
-    u.lang = "fr-FR"; if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); } u.rate = a.tempo < 0.4 ? 0.6 : 0.92; sint.cancel();
+    if (!a.texto) return; var n = ++ultimo, papel = /^@/.test(a.voz || "") ? a.voz.slice(1) : "", k = clave(a.texto), g = !a.voz || papel ? VOCES.i[papel + "|" + k] || VOCES.i[k] : null, lento = a.tempo < 0.4; calla();
+    if (!g) return delAparato(a, n, lento);
+    return traerVoces().then(function (b) {
+      if (n !== ultimo || rec) return; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(new Blob([b.slice(g[0], g[0] + g[1])], { type: "audio/mpeg" }));
+      au.src = url; au.preservesPitch = au.webkitPreservesPitch = true; au.defaultPlaybackRate = au.playbackRate = lento ? 0.72 : 1; return au.play().catch(function (x) { if (x.name !== "AbortError" && x.name !== "NotAllowedError") delAparato(a, n, lento); });
+    }, function () { delAparato(a, n, lento); });
+  }
+  function delAparato(a, n, lento) {
+    if (!sint || n !== ultimo) return; var u = new SpeechSynthesisUtterance(a.texto), vs = sint.getVoices(), id = a.voz && !/^@/.test(a.voz) ? a.voz : (voces.filter(function (v) { return v.buena; })[0] || voces.filter(function (v) { return !v.robot; })[0] || voces[0] || {}).id, v = vs.filter(function (x) { return x.voiceURI === id; })[0];
+    u.lang = "fr-FR"; if (v) { u.voice = v; u.lang = v.lang.replace("_", "-"); } u.rate = lento ? 0.6 : 0.92;
     // Safari pierde la frase si se la piden en el mismo instante en que corta la anterior.
     setTimeout(function () { if (n === ultimo && !rec) { if (sint.paused) sint.resume(); sint.speak(u); } }, 40);
   }
-  function callar() { ultimo++; if (sint) sint.cancel(); }
+  function callar() { ultimo++; calla(); }
 
   // ---------- Micrófono ----------
   var ERR = { "not-allowed": "El navegador no tiene permiso para usar el micrófono. Podés escribirla.", "service-not-allowed": "Este navegador no deja transcribir la voz. Podés usar el teclado.", network: "Para entender tu voz hace falta internet. Podés escribirla.", "audio-capture": "No encontré ningún micrófono. Podés escribirla.", "language-not-supported": "Este navegador no transcribe francés. Podés usar el teclado." };
