@@ -30,6 +30,7 @@ En `web/`:
 - `nucleo.js` y `ejercicios.js`: la memoria, las lecciones y la corrección del francés (acentos, apóstrofos, terminaciones mudas).
 - `puente.js`: lo que depende del aparato (voz, micrófono, guardado). Un programa de Windows reemplazaría sólo este archivo, y sumaría Claude.
 - `app.js`, `leccion.js`, `teorias.js`, `historia.js`, `viaje.js`, `estilo.css`: las pantallas.
+- `voz-….bin` y `voces.js`: todo lo que dice la app, grabado. Salen de `voces/grabar.py`, que graba sólo lo que falta: hay que correrlo al sumar frases. Lo que no esté grabado lo dice la voz del aparato.
 - `sw.js`: el uso sin internet. Sale de `sw.plantilla.js`.
 - `mundo/`, `posiciones.js` y los íconos: salen de `dibujos/`.
 
@@ -41,4 +42,4 @@ El avance queda en el navegador de cada aparato, con una copia del día anterior
 
 ## De terceros
 
-Letra [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL OFL 1.1). Íconos de [Lucide](https://lucide.dev) (ISC). Contorno de Francia de [Natural Earth](https://www.naturalearthdata.com), vía [world-atlas](https://github.com/topojson/world-atlas). Para los dibujos, [three.js](https://threejs.org) (MIT).
+Letra [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) (SIL OFL 1.1). Íconos de [Lucide](https://lucide.dev) (ISC). Voces hechas con [Piper](https://github.com/OHF-Voice/piper1-gpl): `siwis`, a partir de [SIWIS](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0), y `upmc`, a partir de [upmc-pierre](https://github.com/marytts/upmc-pierre-data) (CC BY-SA 4.0). Contorno de Francia de [Natural Earth](https://www.naturalearthdata.com), vía [world-atlas](https://github.com/topojson/world-atlas). Para los dibujos, [three.js](https://threejs.org) (MIT).

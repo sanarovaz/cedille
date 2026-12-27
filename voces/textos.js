@@ -1,0 +1,6 @@
+// Todo lo que la app puede decir en francés, para grabarlo de antemano.
+const fs=require('fs'),vm=require('vm'),W=process.argv[2]+'/';const c=vm.createContext({console});for(const f of['curso','vocabulario','teoria','historias','lugares','nucleo','ejercicios'])vm.runInContext(fs.readFileSync(W+f+'.js','utf8'),c);
+console.log(vm.runInContext(`(function(){var S={},V={};function s(t){if(t)S[t]=1}var P=/([A-Za-zÀ-ÖØ-öø-ÿœŒ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿœŒ]+)*)/;function pal(t){Ejercicios.fichasDe(t).forEach(s)}
+CURSO.forEach(function(u,i){u.w.concat(u.x?[u.x.w]:[]).forEach(function(w){s(w[0])});u.f.concat(u.x?[u.x.f]:[]).forEach(function(f){s(f[0]);pal(f[0])});u.h.forEach(function(h){s(h[0].replace('___',h[1]));s(h[1]);h[2].split('|').forEach(s)});
+VOCAB[i].forEach(function(w){s(w[0]);s(w[3].replace(/\\*/g,''))});TEORIA[i].p.forEach(function(p){p.ej.forEach(function(e){s(e[0])});if(p.q)s(p.q[0].replace('___',p.q[1]))});
+var L=LUGARES[i];s(L.s[0]);s(L.de[0]);L.c.forEach(function(x){s(x[0])});var H=HISTORIAS[i];s(H.ue[0]);H.l.forEach(function(l){s(l[1]);V[l[0]+'|'+l[1]]=1;l[1].split(P).forEach(function(t,k){if(k%2)s(t)})})});s('Bonjour, ça va\\u00a0?');return JSON.stringify({textos:Object.keys(S),papeles:Object.keys(V)})})()`,c));

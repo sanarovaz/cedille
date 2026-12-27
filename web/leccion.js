@@ -15,13 +15,9 @@ function al(a) { return a[Math.floor(Math.random() * a.length)]; }
 
 // ---------- Voz y sonidos ----------
 var vocesDe = [], audio = null;
-function vozDe() { if (E.ajustes.voz) return E.ajustes.voz; var b = vocesDe.filter(function (v) { return v.buena; }); if (!b.length) b = vocesDe.filter(function (v) { return !v.robot; }); return b.length ? al(b).id : ""; }
-function decir(t, lento, voz) { return Puente.pedir("hablar", { texto: t, voz: voz || vozDe(), tempo: lento ? 0.3 : 0.47 }).catch(function () {}); }
-/** Una voz para cada personaje: la ç lleva la elegida en Ajustes y los demás se reparten el resto. */
-function elenco(quienes) {
-  var vs = vocesDe.filter(function (v) { return !v.robot; }), b = vs.filter(function (v) { return v.buena; }); if (b.length > 1) vs = b; var m = {}, mia = E.ajustes.voz || (vs[0] || {}).id || "", otras = vs.filter(function (v) { return v.id !== mia; }), i = 0;
-  quienes.forEach(function (q) { if (!(q in m)) m[q] = q === "Ç" || !otras.length ? mia : otras[i++ % otras.length].id; }); return m;
-}
+function decir(t, lento, voz) { return Puente.pedir("hablar", { texto: t, voz: E.ajustes.voz || voz || "", tempo: lento ? 0.3 : 0.47 }).catch(function () {}); }
+/** Una voz para cada personaje: las que no tienen grabación propia usan la común. */
+function elenco(quienes) { var m = {}; quienes.forEach(function (q) { m[q] = "@" + q; }); return m; }
 function callar() { Puente.pedir("callar").catch(function () {}); }
 function sonido(k) {
   if (!E.ajustes.sonidos) return;

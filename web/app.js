@@ -1,6 +1,6 @@
 // Cédille: el viaje, la práctica, las palabras y los ajustes.
 var E = null, N = Nucleo, vista = document.getElementById("vista"), nav = document.getElementById("nav"), actual = "viaje", elegida = null, nueva = null;
-function nuevo() { return { v: 1, app: "cedille", lugar: null, hechas: {}, teoria: {}, historias: {}, nuevas: {}, dias: {}, mem: {}, fallos: [], ajustes: { meta: 2, palabras: 6, biologia: true, sonidos: true, escuchar: true, hablar: true, voz: "" } }; }
+function nuevo() { return { v: 1, voces: 1, app: "cedille", lugar: null, hechas: {}, teoria: {}, historias: {}, nuevas: {}, dias: {}, mem: {}, fallos: [], ajustes: { meta: 2, palabras: 6, biologia: true, sonidos: true, escuchar: true, hablar: true, voz: "" } }; }
 var gT = null;
 function guardar() { clearTimeout(gT); gT = setTimeout(function () { Puente.pedir("guardar", { datos: JSON.stringify(E) }).catch(function (x) { ventana([Viaje.ue(0, true, 92), h("h2", null, "No pude guardar tu avance"), h("p", null, x.message)], [["Entendido", null]]); }); }, 150); }
 function dia(t) { var d = new Date(t == null ? Date.now() : t); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -163,16 +163,15 @@ function refrescar() { var y = vista.scrollTop, i = [].indexOf.call(vista.queryS
 function vAjustes() {
   var A = E.ajustes; function sg(k, ops) { return h("div", { c: "sg" }, ops.map(function (o) { return h("button", { "aria-pressed": String(A[k] === o[0]), on: function () { A[k] = o[0]; guardar(); refrescar(); } }, o[1]); })); }
   function f(t, d, x) { return h("div", { c: "aj" }, h("div", null, h("b", null, t), d ? h("small", null, d) : null), x); } var SN = [[true, "Sí"], [false, "No"]], vs = vocesDe.filter(function (v) { return !v.robot; });
-  var vz = h("select", { c: "cam", "aria-label": "Voz" }, h("option", { value: "" }, "Variadas"), vs.map(function (v) { return h("option", { value: v.id, selected: A.voz === v.id }, v.nombre); })); vz.addEventListener("change", function () { A.voz = vz.value; guardar(); decir("Bonjour, ça va ?"); });
+  var vz = h("select", { c: "cam", "aria-label": "Voz" }, h("option", { value: "" }, "Grabada"), vs.map(function (v) { return h("option", { value: v.id, selected: A.voz === v.id }, v.nombre); })); vz.addEventListener("change", function () { A.voz = vz.value; guardar(); decir("Bonjour, ça va ?"); });
   return h("div", { c: "ancho" }, h("h1", null, "Ajustes"), h("div", { c: "lista" },
     f("Meta diaria", "Una lección lleva unos 6 minutos", sg("meta", [[1, "1"], [2, "2"], [3, "3"], [5, "5"]])), f("Palabras nuevas por día", "Además de las de cada lección", sg("palabras", [[0, "0"], [6, "6"], [12, "12"], [18, "18"]])), f("Un poco de biología", "Una palabra y una frase por unidad, desde la 2", sg("biologia", SN)),
     f("Ejercicios de hablar", "Los transcribe el navegador, que puede mandar el audio a su propio servicio", sg("hablar", SN)), f("Ejercicios de escuchar", null, sg("escuchar", SN)), f("Sonidos", null, sg("sonidos", SN)),
-    f("Voz en francés", vs.length ? "Salen de tu teléfono o tu computadora" : "Este aparato no tiene ninguna", vs.length ? vz : h("button", { c: "bt sec", on: sinVoces }, "Cómo sumar una")),
+    f("Voz en francés", "La grabada suena igual en todos lados. Las otras son de este aparato", vz),
     f("Llevar mi avance a otro aparato", "Guardá el archivo acá y abrilo allá", h("div", { c: "par2" }, h("button", { c: "bt sec", on: function () { Puente.pedir("sacar", { datos: JSON.stringify(E), nombre: "cedille-avance-" + dia() + ".json" }).catch(function (x) { if (x.name !== "AbortError") aviso("No pude sacar el archivo", x.message); }); } }, "Guardar"), h("button", { c: "bt sec", on: traer }, "Abrir"))),
     tactil ? null : f("Atajos de teclado", "Se puede usar toda la app sin mouse", h("button", { c: "bt sec", on: ayuda }, "Ver")), f("Empezar de nuevo", "Borra el avance de este aparato", h("button", { c: "bt sec", on: function () { ventana([h("h2", null, "¿Borrar todo tu avance?"), h("p", { c: "g" }, "No se puede deshacer. Si querés conservarlo, guardá antes el archivo.")], [["Dejarlo como está", null], ["Borrar", function () { E = nuevo(); guardar(); arrancar(); }, "sec"]]); } }, "Borrar"))));
 }
 function aviso(t, p) { ventana([Viaje.ue(0, true, 92), h("h2", null, t), h("p", null, p)], [["Entendido", null]]); }
-function sinVoces() { ventana([h("h2", null, "Sumar una voz en francés"), h("p", null, "En iPhone: Ajustes, Accesibilidad, Contenido leído, Voces, Francés."), h("p", null, "En Windows: Configuración, Hora e idioma, Voz, Agregar voces, Francés. Edge ya trae varias que suenan muy bien."), h("p", { c: "g" }, "Después cerrá la app y volvé a abrirla.")], [["Entendido", null]]); }
 /** Abre un avance guardado en otro aparato, y muestra cuál es cuál antes de pisar el de acá. */
 function traer() {
   Puente.pedir("traer").then(function (t) {
@@ -188,7 +187,7 @@ function bienvenida() { ventana([Viaje.ue(0, false, 130), h("h2", null, "Salut\u
 var VISTAS = { viaje: vViaje, practicar: vPracticar, historias: vHistorias, teoria: vTeoria, palabras: vPalabras, ajustes: vAjustes };
 function valido(d) { return !!d && d.app === "cedille" && d.v === 1 && typeof d.mem === "object" && !!d.mem && typeof d.hechas === "object" && !!d.hechas && (d.lugar === null || d.lugar >= 1 && d.lugar <= 99); }
 /** Los datos guardados, con lo que les falte si vienen de una versión anterior. */
-function completo(d) { var n = nuevo(), x = Object.assign(nuevo(), d); x.ajustes = Object.assign(n.ajustes, d.ajustes); x.lugar = d.lugar ? Math.min(d.lugar, CURSO.length + 1) : null; if (!Array.isArray(x.fallos)) x.fallos = []; ["teoria", "historias", "nuevas", "dias"].forEach(function (k) { if (!x[k] || typeof x[k] !== "object") x[k] = {}; }); return x; }
+function completo(d) { var n = nuevo(), x = Object.assign(nuevo(), d); x.ajustes = Object.assign(n.ajustes, d.ajustes); if (d.voces !== 1) { x.ajustes.voz = ""; x.voces = 1; } x.lugar = d.lugar ? Math.min(d.lugar, CURSO.length + 1) : null; if (!Array.isArray(x.fallos)) x.fallos = []; ["teoria", "historias", "nuevas", "dias"].forEach(function (k) { if (!x[k] || typeof x[k] !== "object") x[k] = {}; }); return x; }
 function arrancar() { if (!E.lugar) { E.lugar = 1; ir("viaje"); E.lugar = null; bienvenida(); } else ir("viaje"); }
 Puente.alCambiarVoces(function (v) { vocesDe = v; });
 Puente.pedir("cargar").then(function (r) {
