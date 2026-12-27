@@ -1,9 +1,11 @@
 /* Tinta sobre turquesa: línea negra, colores planos, letra gorda. El color lo pone el viaje. */
-@font-face{font-family:Bricolage;src:url(letra.woff2) format("woff2");font-weight:200 800}
+/* TeX Gyre Heros, la Helvetica libre: va incluida porque Windows no trae ninguna. */
+@font-face{font-family:Heros;src:url(heros-400.woff2) format("woff2");font-weight:100 500;font-display:swap}
+@font-face{font-family:Heros;src:url(heros-700.woff2) format("woff2");font-weight:600 900;font-display:swap}
 :root{--rosa:#7FD6E0;--rosa2:#5FC4D1;--fon:#fff;--pap:#fff;--t:#17130F;--g:#4E5B60;--lin:#17130F;--pri:#17130F;--pri2:#333A3C;--prt:#fff;--hov:#E6F7F9;--ray:#D5E3E6;--usa:#EAF0F1;--tt:rgba(23,19,15,.27);--yeso:#FFFBF5;--hum:#fff;--si:#BDEBC2;--no:#FFC7AE;--bien:#8ED08A;--mal:#FF8A66;--masc:#1F4FD8;--fem:#C81E3A;--mar:#0A6B7C;--b:2.5px solid var(--lin)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--rosa);color:var(--t);font:600 17px/1.42 Bricolage,system-ui,sans-serif;-webkit-font-smoothing:antialiased;cursor:default;overflow:hidden;-webkit-user-select:none;user-select:none;color-scheme:light}
+body{background:var(--rosa);color:var(--t);font:400 17px/1.42 Heros,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;cursor:default;overflow:hidden;-webkit-user-select:none;user-select:none;color-scheme:light}
 button,input,textarea,select{font:inherit;color:inherit;border:0;background:none;cursor:default;text-align:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
 [hidden]{display:none!important}
